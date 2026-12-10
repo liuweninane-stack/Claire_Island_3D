@@ -118,7 +118,17 @@ $("home").addEventListener("click", () => {
   $("welcome").removeAttribute("inert");
 });
 $("channel").addEventListener("click", () => { const link = profile.links[0]; if(link) window.open(link.url,"_blank","noopener,noreferrer"); });
-$("resume-placeholder").addEventListener("click", () => toast("简历 PDF 整理完成后就会放在这里。"));
+$("resume").addEventListener("click", () =>
+  window.open("assets/resume.pdf", "_blank", "noopener,noreferrer"),
+);
+$("resume-download").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = "assets/resume.pdf";
+  a.download = "刘纹静-市场营销简历.pdf";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+});
 const help = $("help-dialog");
 $("help").addEventListener("click", () => {
   island?.stop();

@@ -7,6 +7,12 @@ const metrics = (items=[]) => items.length ? `<div class="ex-metrics">${items.ma
 const paragraphs = text => String(text||'').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${h(p)}</p>`).join('');
 const picture = (item,cls='') => item.image ? `<button class="evidence ${cls}" data-photo="${h(item.image)}" data-caption="${h(item.alt||item.title)}" aria-label="放大：${h(item.alt||item.title)}"><img src="${h(item.image)}" alt="${h(item.alt||item.title)}" loading="lazy"/><span class="zoom-hint">查看原图 ↗</span></button>` : '';
 const fold = (title,text) => text ? `<details class="field-fold"><summary>${h(title)} <span>＋</span></summary><p>${h(text)}</p></details>` : '';
+const contact = (m) => {
+ const items=m.contact?.items||[];
+ if(!items.length) return '';
+ return `<div class="contact-card"><h3>${h(m.contact.title||'与我联系')}</h3><div class="contact-links">${items.map(c=>`<a href="${h(safeUrl(c.url))}"><span>${h(c.label)}</span>${h(c.value)}</a>`).join('')}</div></div>`;
+};
+const chapterImages = (ch) => (ch.images||[]).length ? `<div class="chapter-gallery">${ch.images.map(img=>`<button class="evidence chapter-photo" data-photo="${h(img.src)}" data-caption="${h(img.alt)}" aria-label="放大：${h(img.alt)}"><img src="${h(img.src)}" alt="${h(img.alt)}" loading="lazy"/><span class="zoom-hint">查看原图 ↗</span></button>`).join('')}</div>` : '';
 function choices(items,scope,selected,cls='choice-strip') {
  return `<div class="${cls}" aria-label="${scope==='item'?'选择作品':'选择章节'}">${items.map((label,i)=>`<button data-pick="${scope}" data-index="${i}" aria-pressed="${i===selected}">${label}</button>`).join('')}</div>`;
 }
@@ -34,9 +40,9 @@ export function mountExhibit(host,id) {
   view+=`<div class="${module.kind==='research'?'journal-cover':'project-cover'}"><div><span class="tiny-label">${h(item.kicker)}</span><h3>${h(item.title)}</h3><p>${h(item.summary)}</p>${metrics(item.metrics)}</div></div>`;
   view+=choices(chapters.map((c,i)=>`<b>${String(i+1).padStart(2,'0')}</b>${h(c.title)}`),'chapter',s.chapter,'step-path');
   const ch=chapters[s.chapter];
-  view+=`<article class="${module.kind==='research'?'research-leaf':'case-step'} story-enter"><span class="tiny-label">CHAPTER ${s.chapter+1} / ${chapters.length}</span><h3>${h(ch.title)}</h3><p>${h(ch.text)}</p></article><div class="case-footer"><span>${s.chapter+1} / ${chapters.length}</span>${s.chapter<chapters.length-1?'<button data-next>继续阅读 →</button>':'<span>✓ 已读完这条路径</span>'}</div>${picture(item,'award-photo')}<div class="paper-links">${links(item.url?[{url:item.url,label:'查看原文 / 作品'}]:[])}</div>`;
+  view+=`<article class="${module.kind==='research'?'research-leaf':'case-step'} story-enter"><span class="tiny-label">CHAPTER ${s.chapter+1} / ${chapters.length}</span><h3>${h(ch.title)}</h3><p>${h(ch.text)}</p>${chapterImages(ch)}</article><div class="case-footer"><span>${s.chapter+1} / ${chapters.length}</span>${s.chapter<chapters.length-1?'<button data-next>继续阅读 →</button>':'<span>✓ 已读完这条路径</span>'}</div>${(ch.images||[]).length?'':picture(item,'award-photo')}<div class="paper-links">${links(item.url?[{url:item.url,label:'查看原文 / 作品'}]:[])}</div>`;
  }
- host.innerHTML=intro+view+fold('打开复盘笔记',item.reflection)+(item.sourceNote?`<p class="source-note">${h(item.sourceNote)}</p>`:'')+(profile.links.length?`<div class="conversation-card"><b>继续认识${h(profile.name)}</b><div class="project-contact-links">${links(profile.links)}</div></div>`:'');
+ host.innerHTML=intro+view+contact(module)+fold('打开复盘笔记',item.reflection)+(item.sourceNote?`<p class="source-note">${h(item.sourceNote)}</p>`:'')+(profile.links.length?`<div class="conversation-card"><b>继续认识${h(profile.name)}</b><div class="project-contact-links">${links(profile.links)}</div></div>`:'');
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-pick]');

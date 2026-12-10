@@ -7,7 +7,7 @@ const slots = [
 ];
 export function safeUrl(value) {
  if (!value) return '';
- try { const u = new URL(value); return ['https:','http:','mailto:'].includes(u.protocol) ? value : ''; } catch { return ''; }
+ try { const u = new URL(value); return ['https:','http:','mailto:','tel:'].includes(u.protocol) ? value : ''; } catch { return ''; }
 }
 export function escapeHTML(value='') {return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 export function normalizePortfolio(data) {
@@ -22,8 +22,23 @@ export function normalizePortfolio(data) {
   if (!Array.isArray(m.items) || (!m.items.length && m.emptyConfirmed !== true)) throw new Error('Provide real items or explicitly confirm an empty section');
   for (const item of m.items) {
    if (!item.title || !item.summary) throw new Error('Each item needs a title and summary');
-   if (item.image && !/^\/assets\/[a-zA-Z0-9_.-]+$/.test(item.image)) throw new Error('Images must be staged under /assets/');
+   if (item.image && !/^\.?\/?assets\/[a-zA-Z0-9_.-]+$/.test(item.image)) throw new Error('Images must be staged under assets/');
    if (['research','projects'].includes(m.kind) && !item.chapters?.length) throw new Error('Research and projects need chapters');
+   for (const ch of item.chapters || []) {
+    if (!ch.title || !ch.text) throw new Error('Each chapter needs a title and text');
+    for (const img of ch.images || []) {
+     if (!img.src || !/^\.?\/?assets\/[a-zA-Z0-9_.-]+$/.test(img.src)) throw new Error('Chapter images must be staged under assets/');
+     if (!img.alt) throw new Error('Chapter images need alt text');
+    }
+   }
+  }
+  if (m.contact) {
+   if (!m.contact.title) throw new Error('Contact blocks need a title');
+   if (!Array.isArray(m.contact.items) || !m.contact.items.length) throw new Error('Contact blocks need at least one item');
+   for (const c of m.contact.items) {
+    if (!c.label || !c.value) throw new Error('Contact items need a label and value');
+    if (c.url && !safeUrl(c.url)) throw new Error('Contact links must use http, mailto or tel');
+   }
   }
   return {...m,...slots[i],number:String(i+1).padStart(2,'0'),english:m.english||'EXPLORE & DISCOVER',intro:m.intro||'',description:m.description||''};
  });

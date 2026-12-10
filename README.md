@@ -23,4 +23,4 @@ npm run dev
 - `public/assets/`：网站展示图片。
 - `preview.html`：可单独打开的轻量交互预览。
 
-简历下载入口暂时显示为“稍后补充”，等最终 PDF 准备好后再接入。
+简历已接入：`public/assets/resume.pdf`，在欢迎页可「查看简历」预览或「下载简历」保存。

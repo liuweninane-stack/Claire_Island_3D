@@ -14,6 +14,8 @@ test('Untrusted captions stay text and executable links are not emitted',()=>{
  assert.equal(escapeHTML('<img onerror="x">'), '&lt;img onerror=&quot;x&quot;&gt;');
  assert.equal(safeUrl('javascript:alert(1)'), '');assert.equal(safeUrl('data:text/html,abc'),'');
  assert.equal(safeUrl('https://example.org/work'), 'https://example.org/work');
+ assert.equal(safeUrl('tel:17816639606'), 'tel:17816639606');
+ assert.equal(safeUrl('mailto:nizhibuzhidou@qq.com'), 'mailto:nizhibuzhidou@qq.com');
 });
 
 test('Empty sections require explicit confirmation and retain all four scene slots',()=>{
